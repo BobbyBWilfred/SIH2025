@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🚂 Train Route Pathfinder - AI Search Algorithms</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1>🚂 Train Route Pathfinder - AI Search Algorithms</h1>
+            <p>Explore different pathfinding algorithms to find optimal train routes</p>
+        </header>
+
+        <div class="main-grid">
+            <!-- Left Panel - Controls -->
+            <div class="controls-panel">
+                <div class="card">
+                    <div class="card__header">
+                        <h3>Route Configuration</h3>
+                    </div>
+                    <div class="card__body">
+                        <!-- Route Selection -->
+                        <div class="route-selection">
+                            <div class="form-group">
+                                <label class="form-label" for="source-station">Source Station</label>
+                                <select id="source-station" class="form-control">
+                                    <option value="">Select source station...</option>
+                                </select>
+                            </div>
+                            
+                            <div class="swap-container">
+                                <button id="swap-stations" class="btn btn--outline btn--sm" title="Swap stations">
+                                    ⇅ Swap
+                                </button>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label class="form-label" for="destination-station">Destination Station</label>
+                                <select id="destination-station" class="form-control">
+                                    <option value="">Select destination station...</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Algorithm Selection -->
+                        <div class="algorithm-selection">
+                            <h4>Algorithm Selection</h4>
+                            <div class="algorithm-options">
+                                <label class="algorithm-option">
+                                    <input type="radio" name="algorithm" value="dijkstra" checked>
+                                    <span class="algorithm-name">Dijkstra's Algorithm</span>
+                                    <span class="algorithm-desc">Shortest time path</span>
+                                </label>
+                                
+                                <label class="algorithm-option">
+                                    <input type="radio" name="algorithm" value="astar">
+                                    <span class="algorithm-name">A* Search</span>
+                                    <span class="algorithm-desc">Heuristic-based</span>
+                                </label>
+                                
+                                <label class="algorithm-option">
+                                    <input type="radio" name="algorithm" value="bfs">
+                                    <span class="algorithm-name">Breadth-First Search</span>
+                                    <span class="algorithm-desc">Level-by-level exploration</span>
+                                </label>
+                                
+                                <label class="algorithm-option">
+                                    <input type="radio" name="algorithm" value="dfs">
+                                    <span class="algorithm-name">Depth-First Search</span>
+                                    <span class="algorithm-desc">Deep exploration</span>
+                                </label>
+                                
+                                <label class="algorithm-option">
+                                    <input type="radio" name="algorithm" value="greedy">
+                                    <span class="algorithm-name">Greedy Best-First</span>
+                                    <span class="algorithm-desc">Heuristic-only search</span>
+                                </label>
+                                
+                                <label class="algorithm-option">
+                                    <input type="radio" name="algorithm" value="bellman-ford">
+                                    <span class="algorithm-name">Bellman-Ford</span>
+                                    <span class="algorithm-desc">Handles negative weights</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Parameters -->
+                        <div class="parameters">
+                            <h4>Search Parameters</h4>
+                            
+                            <div class="form-group">
+                                <label class="form-label">Priority Weight: <span id="priority-value">50</span>%</label>
+                                <input type="range" id="priority-weight" min="0" max="100" value="50" class="slider">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label class="form-label">Train Types</label>
+                                <div class="train-types" id="train-types">
+                                    <!-- Train type checkboxes will be populated here -->
+                                </div>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label class="form-label">Max Transfers: <span id="transfers-value">3</span></label>
+                                <input type="range" id="max-transfers" min="1" max="5" value="3" class="slider">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label class="form-label" for="search-preference">Search Preference</label>
+                                <select id="search-preference" class="form-control">
+                                    <option value="time">Minimize Time</option>
+                                    <option value="distance">Minimize Distance</option>
+                                    <option value="transfers">Minimize Transfers</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <button id="find-route" class="btn btn--primary btn--lg btn--full-width">
+                            🔍 Find Route
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Panel - Results -->
+            <div class="results-panel">
+                <!-- Route Summary -->
+                <div class="card route-summary" id="route-summary" style="display: none;">
+                    <div class="card__header">
+                        <h3>Route Summary</h3>
+                    </div>
+                    <div class="card__body">
+                        <div class="summary-stats">
+                            <div class="stat">
+                                <span class="stat-label">Total Time</span>
+                                <span class="stat-value" id="total-time">--</span>
+                            </div>
+                            <div class="stat">
+                                <span class="stat-label">Total Distance</span>
+                                <span class="stat-value" id="total-distance">--</span>
+                            </div>
+                            <div class="stat">
+                                <span class="stat-label">Transfers</span>
+                                <span class="stat-value" id="total-transfers">--</span>
+                            </div>
+                            <div class="stat">
+                                <span class="stat-label">Algorithm</span>
+                                <span class="stat-value" id="algorithm-used">--</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Detailed Route -->
+                <div class="card route-details" id="route-details" style="display: none;">
+                    <div class="card__header">
+                        <h3>Detailed Route Path</h3>
+                    </div>
+                    <div class="card__body">
+                        <div id="route-path" class="route-path">
+                            <!-- Route steps will be populated here -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Algorithm Explanation -->
+                <div class="card algorithm-explanation" id="algorithm-explanation" style="display: none;">
+                    <div class="card__header">
+                        <h3>Algorithm Explanation</h3>
+                    </div>
+                    <div class="card__body">
+                        <div id="algorithm-steps" class="algorithm-steps">
+                            <!-- Algorithm explanation will be populated here -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Loading State -->
+                <div class="card loading-state" id="loading-state" style="display: none;">
+                    <div class="card__body">
+                        <div class="loading-content">
+                            <div class="loading-spinner"></div>
+                            <h3 id="loading-text">Computing route...</h3>
+                            <p id="loading-detail">Initializing algorithm...</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Error State -->
+                <div class="card error-state" id="error-state" style="display: none;">
+                    <div class="card__body">
+                        <div class="error-content">
+                            <h3>❌ No Route Found</h3>
+                            <p id="error-message">Unable to find a route between the selected stations.</p>
+                            <button id="retry-search" class="btn btn--secondary">Try Different Algorithm</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Welcome State -->
+                <div class="card welcome-state" id="welcome-state">
+                    <div class="card__body">
+                        <div class="welcome-content">
+                            <h3>🚂 Welcome to Train Route Pathfinder</h3>
+                            <p>Select your source and destination stations, choose an algorithm, and discover how different pathfinding algorithms work!</p>
+                            
+                            <div class="algorithm-overview">
+                                <h4>Available Algorithms:</h4>
+                                <ul>
+                                    <li><strong>Dijkstra's:</strong> Guaranteed shortest path, explores systematically</li>
+                                    <li><strong>A*:</strong> Uses heuristics to guide search efficiently</li>
+                                    <li><strong>BFS:</strong> Explores level by level, finds minimum hops</li>
+                                    <li><strong>DFS:</strong> Deep exploration, may find longer paths</li>
+                                    <li><strong>Greedy:</strong> Always picks most promising next step</li>
+                                    <li><strong>Bellman-Ford:</strong> Handles complex networks with negative weights</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
